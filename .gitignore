@@ -1,0 +1,6 @@
+*.log
+*.last
+*.csv
+*.zip
+*.bak
+__pycache__/

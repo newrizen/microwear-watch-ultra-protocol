@@ -40,9 +40,14 @@ def uuid_str(raw: bytes) -> str:
 
 
 BC_NAMES = {
-    0x3C: "modelo", 0x3E: "firmware", 0x43: "ajustar-hora", 0x48: "status/bateria?",
-    0x4E: "info-dispositivo", 0x7A: "bt-classico", 0xC8: "arquivo-inicio",
-    0xC9: "arquivo-dados", 0xCA: "arquivo-fim", 0xDA: "?(alterna 0/1)",
+    0x3C: "modelo", 0x3E: "firmware", 0x43: "ajustar-hora", 0x48: "status (bateria%, ?, ...)",
+    0x4A: "historico?(96B)", 0x4E: "info-dispositivo", 0x4F: "?", 0x50: "?",
+    0x51: "atividade-ao-vivo (passos,...)", 0x52: "config 112B (enviada a cada sync)", 0x53: "config?",
+    0x54: "config janela horaria (h,m)", 0x5C: "consulta?", 0x5D: "consulta?", 0x5E: "consulta?",
+    0x5F: "historico 48B", 0x60: "historico 48B", 0x66: "resumo-dia (132B)", 0x69: "resumo-dia (20B)",
+    0x6B: "historico 96B", 0x7A: "bt-classico", 0x7D: "config?", 0x7E: "fluxo-sensor 25B (~25 Hz)",
+    0xC8: "arquivo-inicio", 0xC9: "arquivo-dados", 0xCA: "arquivo-fim",
+    0xDA: "sincronizando? (01 inicio / 00 fim)",
 }
 BC_TYPES = {1: "consulta", 2: "escrita", 3: "resposta"}
 
@@ -58,6 +63,9 @@ def decode_bc(data: bytes) -> str:
     ok = "OK" if (sum(payload) & 0xFF) == data[4 + ln] else "RUIM"
     name = BC_NAMES.get(cmd, "")
     shown = payload[:32].hex() + ("..." if ln > 32 else "")
+    if cmd in (0x51, 0x69, 0x66) and typ == 3 and ln >= 16:
+        ints = [int.from_bytes(payload[i:i + 4], "little") for i in range(0, min(ln, 20), 4)]
+        shown += f"  u32={ints}"
     return (f"BC cmd={cmd:#04x}{'(' + name + ')' if name else ''} "
             f"{BC_TYPES.get(typ, typ)} len={ln} soma={ok} payload={shown}")
 

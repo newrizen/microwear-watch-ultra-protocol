@@ -9,27 +9,30 @@
 ### O que é
 Documentação do protocolo Bluetooth Low Energy do smartwatch vendido como **Watch Ultra / Microwear 9 Ultra** (firmware `NJ-R5K-1.0.2`, anuncia o serviço `FEE7`) e um driver básico para o [Gadgetbridge](https://gadgetbridge.org), para usar o relógio sem o app proprietário.
 
-### Estado
+### Estado (2 capturas analisadas)
 | Recurso | Estado |
 |---|---|
-| Formato dos quadros (`0xBC`, checksum soma8) | Deduzido, 3816/3816 quadros conferem |
+| Formato dos quadros (`0xBC`, checksum soma8) | Confirmado em 100% dos quadros |
 | Firmware e modelo | Confirmado |
-| Ajuste de hora | Deduzido (hora local enviada como "UTC") |
-| Bateria | **Provável** (comando `0x48`, byte 0) — falta confirmar |
-| Passos, frequência cardíaca, sono | Desconhecido (a captura não tinha dados) |
-| Notificações, "achar relógio" | Desconhecido (não estavam na captura) |
+| Ajuste de hora | Confirmado (hora local enviada como "UTC") |
+| Bateria | Quase confirmado (`0x48`, byte 0; consistente em 2 capturas) — falta conferir com a tela |
+| Passos | Contagem confirmada (`0x51` ao vivo, `0x69`/`0x66` na sincronização, meta 10000); distância/calorias ainda não identificadas |
+| Frequência cardíaca | Provável fluxo bruto de sensor (`0x7E`, ~25 Hz), **não decodificado** |
+| Sono, históricos | Desconhecido (respostas vieram quase vazias) |
+| Notificações, "achar relógio" | Desconhecido (não estavam nas capturas) |
 | Envio de watchface | Parcialmente mapeado (`0xC8/C9/CA`) |
 
 ### Conteúdo
 - `docs/PROTOCOLO.md` — o protocolo, comandos identificados e o que falta descobrir
 - `docs/INSTALAR.md` — como colocar o driver num clone do Gadgetbridge
-- `gadgetbridge/` — driver básico (hora, firmware, bateria)
+- `docs/CAPTURAS.md` — como capturar e compartilhar logs sem corromper nem expor dados
+- `gadgetbridge/` — driver básico (hora, firmware, bateria; passos só no log)
 - `tools/` — captura e análise: `ble_probe.py`, `btsnoop_decode.py`, `recuperar_log_texto.py`
 - `tests/` — testes unitários do protocolo (Java puro), usando quadros reais
 
 ### Como ajudar
 1. **Compilar e testar o driver** num Gadgetbridge atual e reportar erros (veja `docs/INSTALAR.md`).
-2. **Enviar capturas** do app original com passos, frequência cardíaca, notificações e "achar relógio" (ative o registro HCI do Bluetooth em Opções do desenvolvedor).
+2. **Enviar capturas** do app original com frequência cardíaca (anotando o valor mostrado), notificações e "achar relógio" (ative o registro HCI do Bluetooth em Opções do desenvolvedor).
 3. **Testar outros modelos** com o mesmo firmware ou nome Bluetooth.
 
 > **Privacidade:** logs de captura contêm dados de saúde, notificações e identificadores do dispositivo. Revise e remova dados pessoais antes de publicar. Não envie o log bruto em issues públicas sem conferir.
@@ -42,9 +45,9 @@ Documentação do protocolo Bluetooth Low Energy do smartwatch vendido como **Wa
 Reverse-engineered documentation of the BLE protocol of the smartwatch sold as **Watch Ultra / Microwear 9 Ultra** (firmware `NJ-R5K-1.0.2`, advertises service `FEE7`), plus a basic driver for [Gadgetbridge](https://gadgetbridge.org) so the watch can be used without the proprietary app (MActivePro).
 
 ### Status
-- Frame format `0xBC | cmd | type | len | payload | sum8(payload)`: derived from one HCI capture; all 3816 captured frames match the checksum.
-- Confirmed: model/firmware queries. Derived: time sync (local wall-clock time sent as if it were UTC). **Probable**: battery (`0x48`, byte 0).
-- Unknown: steps, heart rate, sleep, notifications, find-my-watch (not present in the capture). Watchface upload is partially mapped (`0xC8/C9/CA`).
+- Frame format `0xBC | cmd | type | len | payload | sum8(payload)`: derived from two HCI captures; every captured frame matches the checksum.
+- Confirmed: model/firmware queries. Derived: time sync (local wall-clock time sent as if it were UTC). Near-confirmed: battery (`0x48`, byte 0; 86→85 discharging, 79→80 charging). Step count is confirmed (`0x51`, `0x69`, `0x66`; goal 10000); distance/calories fields not yet identified.
+- Heart rate: a raw sensor stream (`0x7E`, ~25 Hz) exists but is not decoded. Unknown: sleep, notifications, find-my-watch (not in the captures). Watchface upload is partially mapped (`0xC8/C9/CA`).
 - The Android driver classes have **not been compiled** against current Gadgetbridge; spots that may differ are marked `VERIFICAR`.
 
 ### Layout

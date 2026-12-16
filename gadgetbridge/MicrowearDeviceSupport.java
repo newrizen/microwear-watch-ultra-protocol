@@ -11,6 +11,7 @@ import java.util.TimeZone;
 import java.util.UUID;
 
 import nodomain.freeyourgadget.gadgetbridge.deviceevents.GBDeviceEventBatteryInfo;
+import nodomain.freeyourgadget.gadgetbridge.devices.microwear.MicrowearActivity;
 import nodomain.freeyourgadget.gadgetbridge.devices.microwear.MicrowearFrame;
 import nodomain.freeyourgadget.gadgetbridge.devices.microwear.MicrowearFrameParser;
 import nodomain.freeyourgadget.gadgetbridge.model.BatteryState;
@@ -102,7 +103,8 @@ public class MicrowearDeviceSupport extends AbstractBTLESingleDeviceSupport {
                 break;
             }
             case MicrowearFrame.CMD_STATUS: {
-                // byte0 = bateria em % (PROVAVEL; confira com a tela do relogio)
+                // byte0 = bateria em % (consistente em 2 capturas: 86->85 descarregando, 79->80 carregando;
+                // confira com a tela do relogio)
                 if (f.payload.length > 0) {
                     final int level = f.payload[0] & 0xFF;
                     if (level <= 100) {
@@ -111,6 +113,17 @@ public class MicrowearDeviceSupport extends AbstractBTLESingleDeviceSupport {
                         ev.state = BatteryState.BATTERY_NORMAL;
                         evaluateGBDeviceEvent(ev); // VERIFICAR
                     }
+                }
+                break;
+            }
+            case MicrowearFrame.CMD_ACTIVITY_LIVE:
+            case MicrowearFrame.CMD_DAY_SUMMARY_SHORT:
+            case MicrowearFrame.CMD_DAY_SUMMARY_LONG: {
+                // Ainda sem gravar no banco: so registra no log ate o significado dos campos ser confirmado.
+                final MicrowearActivity act = MicrowearActivity.from(f);
+                if (act != null) {
+                    LOG.info("Atividade 0x{}: passos={} A={} B={} C={} meta={}",
+                            Integer.toHexString(f.cmd), act.steps, act.metricA, act.metricB, act.metricC, act.stepGoal);
                 }
                 break;
             }

@@ -25,8 +25,13 @@ public final class MicrowearFrame {
     public static final int CMD_DEVICE_MODEL = 0x3C;      // resp: "R5K"
     public static final int CMD_FIRMWARE = 0x3E;          // resp: "NJ-R5K-1.0.2"
     public static final int CMD_SET_TIME = 0x43;          // set: unix time, 4 bytes little-endian
-    public static final int CMD_STATUS = 0x48;            // resp periodica; byte0 = bateria % (provavel)
+    public static final int CMD_STATUS = 0x48;            // notificacao a cada ~59 s; byte0 = bateria % (consistente em 2 capturas)
     public static final int CMD_DEVICE_INFO = 0x4E;       // resp 100 bytes; inicia com hora do relogio (LE)
+    public static final int CMD_ACTIVITY_LIVE = 0x51;     // relogio -> app, ao vivo: passos etc. (16 B)
+    public static final int CMD_DAY_SUMMARY_LONG = 0x66;  // resp 132 B: passos, ..., meta de passos
+    public static final int CMD_DAY_SUMMARY_SHORT = 0x69; // resp 20 B: passos, ...
+    public static final int CMD_SYNC_FLAG = 0xDA;         // app -> relogio: 01 ao iniciar sync, 00 ao terminar (provavel)
+    public static final int CMD_SENSOR_STREAM = 0x7E;     // relogio -> app: ~25 pacotes/s de 25 B (formato desconhecido)
     public static final int CMD_BT_CLASSIC_INFO = 0x7A;   // resp: MAC BT classico (6) + "Watch Call"
     public static final int CMD_FILE_START = 0xC8;        // transferencia de arquivo (watchface)
     public static final int CMD_FILE_DATA = 0xC9;
