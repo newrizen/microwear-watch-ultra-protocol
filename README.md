@@ -1,10 +1,58 @@
 # Microwear Watch Ultra — protocolo BLE e driver para Gadgetbridge
 
-> **Experimental.** Engenharia reversa feita a partir de uma única captura HCI do app MActivePro. O driver **ainda não foi compilado nem testado no relógio**. Projeto independente, sem vínculo com o fabricante.
+![MicroWear Watch 9 Ultra](main/image/Microwear_watch_9_ultra.jpg)
+![Modified Gadgetbridge](main/image/Screenshot_Modified_Gadgetbridge.jpg)
 
-[Português](#português) · [English](#english)
+[English](#english) · [Português](#português)
+
+## English
+
+> Status: Early development. The protocol has been reverse-engineered
+> and an initial driver has been integrated into Gadgetbridge.
+> Physical-device testing has confirmed device identification
+> ("Watch Ultra"), device card creation and battery level reporting.
+> Additional features are still under investigation.
+>
+> Independent project, not affiliated with the manufacturer.
+
+### What is this
+Reverse-engineered documentation of the BLE protocol of the smartwatch sold as **Watch Ultra / Microwear 9 Ultra** (firmware `NJ-R5K-1.0.2`, advertises service `FEE7`), plus a basic driver for [Gadgetbridge](https://gadgetbridge.org) so the watch can be used without the proprietary app (MActivePro).
+
+### Status
+- Frame format `0xBC | cmd | type | len | payload | sum8(payload)`: derived from two HCI captures; every captured frame matches the checksum.
+- Confirmed: model/firmware queries. Derived: time sync (local wall-clock time sent as if it were UTC). Near-confirmed: battery (`0x48`, byte 0; 86→85 discharging, 79→80 charging). Step count is confirmed (`0x51`, `0x69`, `0x66`; goal 10000); distance/calories fields not yet identified.
+- Heart rate: a raw sensor stream (`0x7E`, ~25 Hz) exists but is not decoded. Unknown: sleep, notifications, find-my-watch (not in the captures). Watchface upload is partially mapped (`0xC8/C9/CA`).
+- The Android driver classes have **not been compiled** against current Gadgetbridge; spots that may differ are marked `VERIFICAR`.
+
+### Test environment
+
+| Component | Version / Details |
+|---|---|
+| Device | MicroWear Watch Ultra |
+| Bluetooth name | Watch Ultra |
+| Firmware | NJ-R5K-1.0.2 |
+| Companion app | MActivePro |
+| Integration | Gadgetbridge |
+| Physical testing | Confirmed |
+
+### Layout
+`docs/` protocol notes and install guide · `gadgetbridge/` driver sources · `tools/` capture/analysis scripts (Python) · `tests/` pure-Java unit tests.
+
+### Contributing
+Compile/test the driver, share captures (with personal data removed), or test other models. See `docs/PROTOCOLO.md` (Portuguese) for the command table.
+
+Independent project, not affiliated with the manufacturer.
 
 ## Português
+
+> **Estado: Desenvolvimento inicial**. O protocolo foi submetido
+> a engenharia reversa e um driver inicial foi integrado ao
+> Gadgetbridge. Os testes em dispositivo físico confirmaram
+> a identificação do relógio ("Watch Ultra"), a criação do
+> cartão do dispositivo e a leitura do nível da bateria.
+> Outras funcionalidades ainda estão em investigação.
+>
+> Projeto independente, sem vínculo com o fabricante.
 
 ### O que é
 Documentação do protocolo Bluetooth Low Energy do smartwatch vendido como **Watch Ultra / Microwear 9 Ultra** (firmware `NJ-R5K-1.0.2`, anuncia o serviço `FEE7`) e um driver básico para o [Gadgetbridge](https://gadgetbridge.org), para usar o relógio sem o app proprietário.
@@ -38,25 +86,6 @@ Documentação do protocolo Bluetooth Low Energy do smartwatch vendido como **Wa
 > **Privacidade:** logs de captura contêm dados de saúde, notificações e identificadores do dispositivo. Revise e remova dados pessoais antes de publicar. Não envie o log bruto em issues públicas sem conferir.
 
 > **Segurança:** não escreva nas características `6387/6487` nem tente atualizar firmware durante a investigação.
-
-## English
-
-### What is this
-Reverse-engineered documentation of the BLE protocol of the smartwatch sold as **Watch Ultra / Microwear 9 Ultra** (firmware `NJ-R5K-1.0.2`, advertises service `FEE7`), plus a basic driver for [Gadgetbridge](https://gadgetbridge.org) so the watch can be used without the proprietary app (MActivePro).
-
-### Status
-- Frame format `0xBC | cmd | type | len | payload | sum8(payload)`: derived from two HCI captures; every captured frame matches the checksum.
-- Confirmed: model/firmware queries. Derived: time sync (local wall-clock time sent as if it were UTC). Near-confirmed: battery (`0x48`, byte 0; 86→85 discharging, 79→80 charging). Step count is confirmed (`0x51`, `0x69`, `0x66`; goal 10000); distance/calories fields not yet identified.
-- Heart rate: a raw sensor stream (`0x7E`, ~25 Hz) exists but is not decoded. Unknown: sleep, notifications, find-my-watch (not in the captures). Watchface upload is partially mapped (`0xC8/C9/CA`).
-- The Android driver classes have **not been compiled** against current Gadgetbridge; spots that may differ are marked `VERIFICAR`.
-
-### Layout
-`docs/` protocol notes and install guide · `gadgetbridge/` driver sources · `tools/` capture/analysis scripts (Python) · `tests/` pure-Java unit tests.
-
-### Contributing
-Compile/test the driver, share captures (with personal data removed), or test other models. See `docs/PROTOCOLO.md` (Portuguese) for the command table.
-
-Independent project, not affiliated with the manufacturer.
 
 ## Licença / License
 AGPL-3.0, compatível com o Gadgetbridge. Adicione o arquivo `LICENSE` pelo GitHub (veja `COMO_PUBLICAR.md`). / AGPL-3.0, compatible with Gadgetbridge; add the `LICENSE` file through GitHub.
