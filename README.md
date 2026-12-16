@@ -1,7 +1,7 @@
 # Microwear Watch Ultra — protocolo BLE e driver para Gadgetbridge
 
-![MicroWear Watch 9 Ultra](main/image/Microwear_watch_9_ultra.jpg)
-![Modified Gadgetbridge](main/image/Screenshot_Modified_Gadgetbridge.jpg)
+![MicroWear Watch 9 Ultra](image/Microwear_watch_9_ultra.jpg)
+![Modified Gadgetbridge](image/Screenshot_Modified_Gadgetbridge.jpg)
 
 [English](#english) · [Português](#português)
 
@@ -37,6 +37,12 @@ Reverse-engineered documentation of the BLE protocol of the smartwatch sold as *
 
 ### Layout
 `docs/` protocol notes and install guide · `gadgetbridge/` driver sources · `tools/` capture/analysis scripts (Python) · `tests/` pure-Java unit tests.
+
+### Modified Gadgetbridge
+- Device: MicroWear Watch Ultra.
+- Status: Successfully compiled and tested with the physical device.
+- Confirmed: Device recognition, device card creation and battery reporting.
+- Download: Modified Gadgetbridge APK.
 
 ### Contributing
 Compile/test the driver, share captures (with personal data removed), or test other models. See `docs/PROTOCOLO.md` (Portuguese) for the command table.
